@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- Use `ask_user_question` when available in the Ask questions snippet. Otherwise, ask questions and request confirmation in the conversation. Preserve explicit confirmation and reject cancellation, silence, or an acknowledgment as approval.
+- Use `ask_user_question` in the Ask questions snippet when it is available. Otherwise, ask questions and request confirmation in the conversation. Still require explicit confirmation. Do not treat cancellation, silence, or a reply that does not approve the summary as confirmation.
 
 ## [0.5.0] - 2026-11-21
 

@@ -104,11 +104,11 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
   assert.equal(widget, undefined);
   assert.equal(fallback.action, "transform");
   assert.match(fallback.text, /^<user_request>\nhello\n<\/user_request>\n\n<request_instructions>\n/);
-  assert.match(fallback.text, /Use `ask_user_question` when available\. Otherwise, ask in the conversation\. Present clear choices when applicable\./);
+  assert.match(fallback.text, /Use `ask_user_question` for questions and confirmation when it is available\. Otherwise, ask in the conversation\. Present clear choices when applicable\./);
   assert.match(fallback.text, /Explain how each available answer affects complexity, usability, and relevant trade-offs\./);
-  assert.match(fallback.text, /Request the user's explicit confirmation in the same turn as the summary\. Use `ask_user_question` when available\. Otherwise, request confirmation in the conversation\./);
+  assert.match(fallback.text, /Request the user's explicit confirmation in the same turn as the summary\. Do not end your turn after only an acknowledgment, a summary, or a promise to ask later\./);
   assert.match(fallback.text, /Wait for the user's explicit confirmation before proceeding\./);
-  assert.match(fallback.text, /Do not treat cancellation, silence, or an acknowledgment as confirmation\.\n<\/request_instructions>$/);
+  assert.match(fallback.text, /Do not treat cancellation, silence, or a reply that does not approve the summary as confirmation\.\n<\/request_instructions>$/);
   assert.equal((await consume()).action, "continue");
 
   reset();
