@@ -178,6 +178,14 @@ test("bundled snippets omit legacy fields and uncertainty snippets avoid confide
   }
 });
 
+test("the Ask questions snippet requires confirmation only before changes", () => {
+  const raw = readFileSync(new URL("../extensions/prompt-snippets/snippets/ask-questions.md", import.meta.url), "utf8");
+  assert.match(raw, /Do read-only work without asking for confirmation\./);
+  assert.match(raw, /Before you change files or state, summarize your understanding\./);
+  assert.match(raw, /explicit confirmation before you make changes\./);
+  assert.doesNotMatch(raw, /before taking action on the task|confirmation before proceeding/);
+});
+
 test("the default order lists every bundled snippet once", () => {
   const directory = new URL("../extensions/prompt-snippets/snippets/", import.meta.url);
   const bundledIds = readdirSync(directory)
