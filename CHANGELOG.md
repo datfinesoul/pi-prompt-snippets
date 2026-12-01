@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-01
+
+### Fixed
+
+- Let the Ask questions snippet do read-only work without confirmation. The snippet still requires a summary and explicit confirmation before changes to files or state. Before this fix, the snippet requested confirmation before read-only investigation, including with the Diagnose, don't fix snippet.
+
 ## [0.5.1] - 2026-11-29
 
 ### Fixed
