@@ -71,7 +71,10 @@ function readMenuSettings(ctx: ExtensionContext, onWarning: (message: string) =>
   });
 }
 
+import { registerConfigurationGuidance } from "../../src/configuration-guidance.ts";
+
 export default function promptSnippets(pi: ExtensionAPI) {
+  registerConfigurationGuidance(pi, import.meta.url);
   const instance = Symbol("prompt-snippets-instance");
   const shared: SharedState = globalRegistry[SHARED_STATE_KEY] ?? { owner: instance, enabled: new Set() };
   shared.owner = instance;
