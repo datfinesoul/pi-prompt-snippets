@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-08
+
+### Changed
+
+- Promote the project's Ask questions snippet to the bundled default. It resolves material uncertainty without blanket confirmation before edits and preserves required approvals.
+
 ## [0.5.4] - 2026-12-02
 
 ### Added

@@ -178,12 +178,16 @@ test("bundled snippets omit legacy fields and uncertainty snippets avoid confide
   }
 });
 
-test("the Ask questions snippet requires confirmation only before changes", () => {
+test("the Ask questions snippet resolves uncertainty without blanket approval and preserves required approvals", () => {
   const raw = readFileSync(new URL("../extensions/prompt-snippets/snippets/ask-questions.md", import.meta.url), "utf8");
-  assert.match(raw, /Do read-only work without asking for confirmation\./);
-  assert.match(raw, /Before you change files or state, summarize your understanding\./);
-  assert.match(raw, /explicit confirmation before you make changes\./);
-  assert.doesNotMatch(raw, /before taking action on the task|confirmation before proceeding/);
+  assert.match(raw, /Do not ask for confirmation of clear read-only requests\./);
+  assert.match(raw, /Do not repeat settled decisions\./);
+  assert.match(raw, /Then perform the action the user already requested\./);
+  assert.match(raw, /does not add a blanket approval step/);
+  assert.match(raw, /Follow separate delivery approval rules, access restrictions, and other required approvals\./);
+  assert.match(raw, /Wait for explicit approval before you perform that action\./);
+  assert.match(raw, /Do not treat cancellation, silence, or an answer that does not approve the action as approval\./);
+  assert.doesNotMatch(raw, /Before you change files or state|explicit confirmation before you make changes/);
 });
 
 test("the default order lists every bundled snippet once", () => {
