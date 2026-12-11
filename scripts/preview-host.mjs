@@ -26,7 +26,7 @@ export async function renderPreviews(width, rows, entry = process.env.PI_CODING_
     await mkdir(join(agentDir, 'prompt-snippets'), { recursive: true });
     await mkdir(join(cwd, '.pi', 'prompt-snippets'), { recursive: true });
     await writeFile(join(agentDir, 'prompt-snippets', 'technical-decision.md'), '---\nname: Technical decision summary\ndescription: Concise, evidence-based decision summary\n---\nSummarize the decision and its evidence.');
-    await writeFile(join(cwd, '.pi', 'prompt-snippets', 'code-review.md'), '---\nname: Code review\ndescription: Report critical bugs and major inconsistencies\n---\nReport critical bugs and major inconsistencies.');
+    await writeFile(join(cwd, '.pi', 'prompt-snippets', 'release-notes.md'), '---\nname: Release notes\ndescription: Summarize user-visible changes\n---\nSummarize the user-visible changes.');
     const skillPath = join(root, 'handoff.md');
     await writeFile(skillPath, '---\nname: handoff\ndescription: Save context for another session\ndisable-model-invocation: true\n---\nSave a self-contained handoff for another session.');
     const jiti = createJiti(import.meta.url, { alias: {

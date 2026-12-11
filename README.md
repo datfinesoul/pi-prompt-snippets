@@ -193,7 +193,7 @@ Add an `order` list to `.pi/prompt-snippets.json` for one trusted project, or to
 
 Listed IDs appear first in the given sequence. Unlisted IDs follow, sorted by name and then ID. The highest layer that defines a non-empty list wins. An omitted or empty list inherits the lower layer. Unknown IDs are ignored.
 
-The built-in order is `ask-questions`, `session-kickoff`, `pr-title-description`, `verify-not-assume`, then `diagnose-report`.
+The built-in order is `ask-questions`, `session-kickoff`, `pr-title-description`, `verify-not-assume`, `diagnose-report`, then `code-review`.
 
 Reorder mode writes the full current order to the project settings file. It keeps other project settings.
 

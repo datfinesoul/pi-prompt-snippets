@@ -79,7 +79,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("9"); // Absent numbered item is ignored.
     picker.handleInput("\x1b[A"); // Up wraps from the first snippet to the last.
-    assert.match(render(), /> ○ 5 Diagnose, don't fix/);
+    assert.match(render(), /> ○ 6 Code review/);
     picker.handleInput("\x1b[B"); // Down wraps from the last snippet to the first.
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("\x1b[B"); // Ordinary movement still advances one item.
@@ -234,8 +234,8 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
       assert.match(render(), /Legacy/);
       assert.doesNotMatch(render(), /PREPEND|APPEND/);
       // Legacy order is ignored; the unlisted snippet follows the default list.
-      for (let i = 0; i < 5; i++) picker.handleInput("\x1b[B");
-      assert.match(render(), /> ○ 6 Legacy/);
+      for (let i = 0; i < 6; i++) picker.handleInput("\x1b[B");
+      assert.match(render(), /> ○ 7 Legacy/);
       picker.handleInput("\r");
     };
     await command.handler("", ctx);
@@ -323,7 +323,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     await command.handler("", ctx);
     assert.deepEqual(JSON.parse(readFileSync(projectSettingsPath, "utf8")), {
       showOnDemandSkills: false,
-      order: ["session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report"],
+      order: ["session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report", "code-review"],
     });
     assert.deepEqual(notifications, []);
 
@@ -352,7 +352,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     };
     await command.handler("", ctx);
     assert.deepEqual(JSON.parse(readFileSync(projectSettingsPath, "utf8")).order, [
-      "session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report",
+      "session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report", "code-review",
     ]);
     assert.deepEqual(notifications, []);
 

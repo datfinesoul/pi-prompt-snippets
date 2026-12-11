@@ -250,6 +250,7 @@ test("order settings inherit lower layers and do not share the default list", ()
     "pr-title-description",
     "verify-not-assume",
     "diagnose-report",
+    "code-review",
   ]);
 });
 

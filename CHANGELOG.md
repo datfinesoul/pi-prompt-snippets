@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add contextual `?` help in the list and preview. Help shows the keys for the highlighted item and preserves the selection.
 - Add `npm run preview` for installed-Pi picker previews. Test terminal dimensions, current-source loading, and missing Pi setup.
 
+- Add a bundled Code review snippet. It reports only critical bugs and major inconsistencies, judged against the intent of the change, in non-verbose English.
+
 ### Changed
 
 - Move source labels from list rows to Preview. Wrap long source paths in Preview.

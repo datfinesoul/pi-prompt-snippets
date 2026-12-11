@@ -26,7 +26,7 @@ test('preview renders the real picker at wide, narrow, and short terminal sizes'
   }
   const result = run();
   assert.equal(result.status, 0, result.stderr);
-  for (const text of ['Code review -', 'Technical decision summary -', 'Prompt snippets — help']) {
+  for (const text of ['Code review -', 'Release notes -', 'Technical decision summary -', 'Prompt snippets — help']) {
     assert.ok(result.stdout.includes(text), text);
   }
   assert.doesNotMatch(result.stdout, /AGENTS\.md|PINNED|[Pp]in\b/);
