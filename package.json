@@ -1,6 +1,6 @@
 {
   "name": "@datfinesoul/pi-prompt-snippets",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "description": "A Pi extension for toggling reusable prompt snippets in one instructions block after the next request.",
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node --test",
-    "pack:check": "node scripts/pack-check.mjs"
+    "pack:check": "node scripts/pack-check.mjs",
+    "preview": "node scripts/preview.mjs"
   },
   "pi": {
     "extensions": [

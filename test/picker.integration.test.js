@@ -88,7 +88,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("\x1b[C");
     assert.match(render(), /Preview:/);
-    assert.match(render(), /bundled · /);
+    assert.match(render(), /bundled ·/);
     assert.doesNotMatch(render(), /order \d+|prepend|append/);
     picker.handleInput("\x1b[D");
     assert.match(render(), /Prompt snippets/);
@@ -104,11 +104,11 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
   assert.equal(widget, undefined);
   assert.equal(fallback.action, "transform");
   assert.match(fallback.text, /^<user_request>\nhello\n<\/user_request>\n\n<request_instructions>\n/);
-  assert.match(fallback.text, /Use `ask_user_question` when available\. Otherwise, ask in the conversation\./);
-  assert.match(fallback.text, /Explain relevant differences in complexity, usability, risk, and other trade-offs\./);
-  assert.match(fallback.text, /Selecting this snippet does not add a blanket approval step/);
+  assert.match(fallback.text, /Use `ask_user_question` when it is available\. Otherwise, ask in the conversation\./);
+  assert.match(fallback.text, /State the relevant differences in complexity, usability, risk, and other trade-offs\./);
+  assert.match(fallback.text, /This guidance does not add a general approval step/);
   assert.match(fallback.text, /Wait for explicit approval before you perform that action\./);
-  assert.match(fallback.text, /Do not treat cancellation, silence, or an answer that does not approve the action as approval\.\n<\/request_instructions>$/);
+  assert.match(fallback.text, /If the action is unsafe without an answer, stop before that action and report the open question\.\n<\/request_instructions>$/);
   assert.equal((await consume()).action, "continue");
 
   reset();

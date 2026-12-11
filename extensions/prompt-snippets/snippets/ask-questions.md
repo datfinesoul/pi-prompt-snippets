@@ -2,10 +2,12 @@
 name: Ask questions
 description: Resolve material uncertainty and preserve required approvals without redundant confirmation.
 ---
-Ask questions when missing information could materially change the scope, correctness, safety, or intended result. Use available context and read-only checks first. Do not ask for confirmation of clear read-only requests. Do not repeat settled decisions.
+Ask the user a question when missing information could materially change the scope, correctness, safety, or intended result. First use the available context and read-only checks. Do not ask the user to confirm a clear read-only request. Do not ask again about a decision that the user already made.
 
-Use `ask_user_question` when available. Otherwise, ask in the conversation. Follow the project's decision-question rules. Present clear choices when applicable. Explain relevant differences in complexity, usability, risk, and other trade-offs.
+Use `ask_user_question` when it is available. Otherwise, ask in the conversation. Follow the project's decision-question rules when they exist. When the choices are known, present them. State the relevant differences in complexity, usability, risk, and other trade-offs.
 
-Resolve material questions before you act on the affected part of the request. Then perform the action the user already requested. Do not interpret a question about feasibility or a request for advice as permission to change files or state. A clarification answer refines the request. It does not authorize actions outside that request.
+Resolve a material question before you act on the part of the request that it affects. Then perform the action that the user already requested. A question about feasibility or a request for advice is not permission to change files or state. A clarification answer refines the request. It does not authorize actions outside that request.
 
-Selecting this snippet does not add a blanket approval step before file or state changes. Follow separate delivery approval rules, access restrictions, and other required approvals. When explicit confirmation is required, summarize the proposed action and request confirmation in the same turn. Wait for explicit approval before you perform that action. Do not treat cancellation, silence, or an answer that does not approve the action as approval.
+This guidance does not add a general approval step before file or state changes. Follow separate approval rules, access restrictions, and other required approvals. When explicit confirmation is required, summarize the proposed action and request confirmation in the same turn. Wait for explicit approval before you perform that action. Cancellation, silence, or an answer that does not approve the action is not approval.
+
+When no user can answer, such as in a non-interactive run, do not stop only to ask. State the open question and the assumption that you used. If the action is unsafe without an answer, stop before that action and report the open question.

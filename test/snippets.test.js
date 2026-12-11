@@ -180,14 +180,32 @@ test("bundled snippets omit legacy fields and uncertainty snippets avoid confide
 
 test("the Ask questions snippet resolves uncertainty without blanket approval and preserves required approvals", () => {
   const raw = readFileSync(new URL("../extensions/prompt-snippets/snippets/ask-questions.md", import.meta.url), "utf8");
-  assert.match(raw, /Do not ask for confirmation of clear read-only requests\./);
-  assert.match(raw, /Do not repeat settled decisions\./);
-  assert.match(raw, /Then perform the action the user already requested\./);
-  assert.match(raw, /does not add a blanket approval step/);
-  assert.match(raw, /Follow separate delivery approval rules, access restrictions, and other required approvals\./);
+  assert.match(raw, /Do not ask the user to confirm a clear read-only request\./);
+  assert.match(raw, /Do not ask again about a decision that the user already made\./);
+  assert.match(raw, /Then perform the action that the user already requested\./);
+  assert.match(raw, /does not add a general approval step/);
+  assert.match(raw, /Follow separate approval rules, access restrictions, and other required approvals\./);
   assert.match(raw, /Wait for explicit approval before you perform that action\./);
-  assert.match(raw, /Do not treat cancellation, silence, or an answer that does not approve the action as approval\./);
+  assert.match(raw, /Cancellation, silence, or an answer that does not approve the action is not approval\./);
+  assert.match(raw, /When no user can answer, such as in a non-interactive run, do not stop only to ask\./);
+  assert.doesNotMatch(raw, /Selecting this snippet/);
   assert.doesNotMatch(raw, /Before you change files or state|explicit confirmation before you make changes/);
+});
+
+test("the PR snippet selects the best-fit template and asks only when the choice is unclear", () => {
+  const directory = new URL("../extensions/prompt-snippets/snippets/", import.meta.url).pathname;
+  const pr = loadSnippets([{ source: "bundled", directory }]).find((s) => s.id === "pr-title-description");
+  assert.ok(pr);
+  assert.match(pr.body, /Inspect the repository's available PR templates before drafting\./);
+  assert.match(pr.body, /Choose the template that best fits the PR's purpose and applicable repository instructions\./);
+  assert.match(pr.body, /Favor an agent-specific template when it fits the work\./);
+  assert.match(pr.body, /Use the best-fit template directly when the choice is clear\./);
+  assert.match(pr.body, /Present template options to the user only when the right choice is unclear\./);
+  assert.match(pr.body, /If no template exists, use a concise structure\./);
+  assert.match(pr.body, /focus on purpose, and a functional description/);
+  assert.match(pr.body, /reference testing evidence more high level/);
+  assert.equal(applySnippets("Describe this PR.", [pr]),
+    `<user_request>\nDescribe this PR.\n</user_request>\n\n<request_instructions>\n${pr.body}\n</request_instructions>`);
 });
 
 test("the default order lists every bundled snippet once", () => {

@@ -6,11 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.5.5] - 2026-12-08
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- Add contextual `?` help in the list and preview. Help shows the keys for the highlighted item and preserves the selection.
+- Add `npm run preview` for installed-Pi picker previews. Test terminal dimensions, current-source loading, and missing Pi setup.
 
 ### Changed
 
-- Promote the project's Ask questions snippet to the bundled default. It resolves material uncertainty without blanket confirmation before edits and preserves required approvals.
+- Move source labels from list rows to Preview. Wrap long source paths in Preview.
+- Keep the footer on one line. Use shorter hints at narrow widths. Help lists the full set of keys.
+- Rewrite the bundled Ask questions snippet. It resolves material uncertainty without a general confirmation step before edits and preserves required approvals. It also tells the agent what to do when no user can answer.
+- Inspect PR templates before drafting a title and description. Favor suitable agent-specific templates and present options only when the best choice is unclear.
 
 ## [0.5.4] - 2026-12-02
 

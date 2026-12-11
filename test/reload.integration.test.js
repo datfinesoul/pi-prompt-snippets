@@ -205,14 +205,14 @@ test("installed Pi reload refreshes skill discovery and the snippets menu", {
 
   const resources = await loadResources();
   let loaded = await load(resources);
-  assert.deepEqual(await openMenu(loaded), ["↳ · manual [project] - Skill manual"]);
+  assert.deepEqual(await openMenu(loaded), ["↳ · manual - Skill manual"]);
 
   // Add a skill mid-session, the way the reported failure started, then reload.
   writeSkill(projectDir, "late", "Late skill");
   await resources.loader.reload();
   loaded = await load(resources, loaded);
   const afterReload = await openMenu(loaded);
-  assert.deepEqual(afterReload, ["↳ · late [project] - Late skill", "↳ · manual [project] - Skill manual"]);
+  assert.deepEqual(afterReload, ["↳ · late - Late skill", "↳ · manual - Skill manual"]);
 
   // A fresh loader in the same process must agree with the reloaded session.
   const fresh = await loadResources();
@@ -223,7 +223,7 @@ test("installed Pi reload refreshes skill discovery and the snippets menu", {
   writeFileSync(join(projectDir, ".pi", "skills", "late", "SKILL.md"), "---\nname: late\ndescription: Late skill\n---\nBody.");
   await resources.loader.reload();
   loaded = await load(resources, freshLoaded);
-  assert.deepEqual(await openMenu(loaded), ["↳ · manual [project] - Skill manual"]);
+  assert.deepEqual(await openMenu(loaded), ["↳ · manual - Skill manual"]);
 });
 
 function writeSkill(projectDir, name, description = `Skill ${name}`) {

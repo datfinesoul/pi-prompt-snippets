@@ -64,7 +64,8 @@ pi --no-extensions --extension ./extensions/prompt-snippets/index.ts
 - Press <kbd>Enter</kbd> to apply the checked snippets, or the highlighted snippet if none are checked. This selects snippets for your next message; it does not copy to the clipboard. Press <kbd>Esc</kbd> to cancel without changing your active snippets.
 - Press <kbd>Right</kbd> or <kbd>Tab</kbd> to preview the highlighted snippet, including the layer and file it came from. Use <kbd>Up</kbd>/<kbd>Down</kbd> to scroll, <kbd>Left</kbd>, <kbd>Tab</kbd>, or <kbd>Esc</kbd> to return to the list, and <kbd>Enter</kbd> to apply.
 - Press <kbd>r</kbd> to enter reorder mode. Use <kbd>Up</kbd>/<kbd>Down</kbd> to choose a snippet, then <kbd>Enter</kbd> to grab it. Use <kbd>Up</kbd>/<kbd>Down</kbd> to move it. Press <kbd>Enter</kbd> to save the order to `.pi/prompt-snippets.json`, or <kbd>Esc</kbd> to cancel the move. Press <kbd>Esc</kbd> in reorder mode to return to selection. Reorder mode requires project trust. The menu hides the reorder option when the project is not trusted.
-- Active snippets appear in a widget above the editor. Snippets from the global or project layer are tagged in the menu.
+- Active snippets appear in a widget above the editor. Preview shows each item's source and path. List rows omit source tags.
+- Press <kbd>?</kbd> in the list or preview for help with the highlighted item. Press <kbd>?</kbd> or <kbd>Esc</kbd> to return. Help preserves the selection. The footer stays on one line and uses shorter hints at narrow widths.
 - On send, Pi puts your request first and the selected snippets in one instructions block after it. XML-style tags separate the sections.
 - Snippets appear in one list. The `order` setting controls the sequence. Unlisted snippets follow by name, then ID. The widget shows the selected instructions in this order.
 - Selections reset after each sent message and at session start. The injected text remains in conversation history while Pi retains that history.
@@ -264,6 +265,15 @@ Use `pnpm test` and `pnpm run pack:check` when you use pnpm.
 Runtime helpers use `.ts` files without a build step. This avoids stale JavaScript helper imports during `/reload` in Pi 1.5.0. Unit tests import the helpers directly through Node.js.
 
 Set `PI_CODING_AGENT_ENTRY` to the installed Pi `dist/index.js` path to include the installed-Pi integration tests. Without this variable, those tests report a skip. The reload test checks an upgrade from JavaScript helpers and repeated helper edits in one process. It changes temporary copies only.
+
+Generate terminal previews from the current source with installed Pi:
+
+```sh
+PI_CODING_AGENT_ENTRY=/absolute/path/to/pi/dist/index.js npm run preview
+npm run preview -- --width 40 --rows 12
+```
+
+Set `PI_CODING_AGENT_ENTRY` for both commands. The preview loads the actual picker and installed Pi TUI helpers in a fresh process. It needs no `/reload`. It uses temporary snippet and skill fixtures. It does not change your configuration. Output omits colors and terminal control sequences. Tests check the list, help, selection, preview, reorder, and skill screens at several terminal sizes.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 

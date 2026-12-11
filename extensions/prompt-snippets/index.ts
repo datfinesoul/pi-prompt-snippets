@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { Key, matchesKey, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { Key, matchesKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { loadSnippets, readSettings, writeProjectOrder } from "../../src/snippets.ts";
 import type { Snippet, SnippetLayer } from "../../src/snippets.ts";
 import { applyInputSnippets, loadOnDemandSkills, skillEditorText } from "../../src/skills.ts";
@@ -139,7 +139,9 @@ export default function promptSnippets(pi: ExtensionAPI) {
       const snippetItems = [...snippets];
       let items: MenuItem[] = [...snippetItems, ...skills];
 
-      let mode: "list" | "preview" | "reorder" | "move" = "list";
+      let helpReturn: "list" | "preview" = "list";
+      let helpScroll = 0;
+      let mode: "help" | "list" | "preview" | "reorder" | "move" = "list";
       let cursor = 0;
       let listScroll = 0;
       let previewScroll = 0;
@@ -152,9 +154,8 @@ export default function promptSnippets(pi: ExtensionAPI) {
           : snippet.id === grabbedId ? theme.fg("accent", "↕")
           : working.has(snippet.id) ? theme.fg("success", "●") : theme.fg("dim", "○");
         const number = !isSkill(snippet) && idx < 9 ? String(idx + 1) : "·";
-        const source = snippet.source === "bundled" ? "" : theme.fg("muted", ` [${snippet.source}]`);
         const desc = snippet.description ? theme.fg("dim", ` - ${safeDisplay(snippet.description)}`) : "";
-        return truncateToWidth(`${pointer}${checkbox} ${number} ${theme.bold(safeDisplay(snippet.name))}${source}${desc}`, width);
+        return truncateToWidth(`${pointer}${checkbox} ${number} ${theme.bold(safeDisplay(snippet.name))}${desc}`, width);
       };
 
       /** List rows with the item index each row corresponds to (null for headers/blanks). */
@@ -177,14 +178,10 @@ export default function promptSnippets(pi: ExtensionAPI) {
       const buildPreviewRows = (snippet: MenuItem, width: number): string[] => {
         const rows: string[] = [];
         rows.push(truncateToWidth(theme.bold(safeDisplay(snippet.name)), width));
-        rows.push(
-          truncateToWidth(
-            theme.fg("dim", safeDisplay(isSkill(snippet)
-              ? `${snippet.command} · ${snippet.source} · ${snippet.path}`
-              : `${snippet.source} · ${snippet.path}`)),
-            width,
-          ),
-        );
+        const source = isSkill(snippet)
+          ? `${snippet.command} · ${snippet.source} · ${snippet.path}`
+          : `${snippet.source} · ${snippet.path}`;
+        rows.push(...wrapTextWithAnsi(theme.fg("dim", safeDisplay(source)), width).map((line) => truncateToWidth(line, width)));
         rows.push(theme.fg("dim", "─".repeat(Math.min(width, 40))));
         for (const line of safeDisplay(snippet.body).split("\n")) {
           for (const wrapped of wrapTextWithAnsi(line, width)) {
@@ -280,15 +277,37 @@ export default function promptSnippets(pi: ExtensionAPI) {
           let content: string[];
           let title: string;
           let hints: string;
-          if (mode === "preview") {
+          if (mode === "help") {
+            const item = items[cursor];
+            title = "Prompt snippets — help";
+            const lines = [
+              "NAVIGATION — selection and preview",
+              "↑↓ Move between items or scroll the preview",
+              "→ / Tab Preview the highlighted item",
+              "← / Tab / Esc Return from preview",
+              ...(isSkill(item)
+                ? ["", "SKILLS — on-demand only", "Enter Insert the skill command into the editor"]
+                : [
+                  "", "SELECTION — for the next request",
+                  "Space Toggle the highlighted snippet",
+                  "1–9 Toggle a numbered snippet",
+                  "Enter Apply checked snippets, or the highlighted snippet",
+                  ...(ctx.isProjectTrusted() ? ["", "ORDER — saved to project settings", "r Reorder snippets (from the list)"] : []),
+                ]),
+            ].flatMap((line) => wrapTextWithAnsi(line, width));
+            const v = viewport(lines, helpScroll, maxView);
+            content = v.out;
+            helpScroll = v.scroll;
+            hints = "↑↓ scroll · ? / Esc back";
+          } else if (mode === "preview") {
             const snippet = items[cursor];
             const v = viewport(buildPreviewRows(snippet, width), previewScroll, maxView);
             content = v.out;
             previewScroll = v.scroll;
             title = `Preview: ${safeDisplay(snippet.name)}`;
             hints = isSkill(snippet)
-              ? "↑↓ scroll • ←/Tab/Esc back • Enter insert skill"
-              : "↑↓ scroll • ←/Tab/Esc back • Enter apply";
+              ? "Enter insert · ← back · ? help · Esc back"
+              : "Enter apply · ← back · ? help · Esc back";
           } else {
             const rows = buildListRows(width);
             const cursorRow = rows.findIndex((r) => r.itemIndex === cursor);
@@ -302,26 +321,46 @@ export default function promptSnippets(pi: ExtensionAPI) {
               title = `Move: ${safeDisplay(items[cursor].name)}`;
               hints = "↑↓ move snippet • Enter save • Esc cancel move";
             } else {
-              const reorderHint = ctx.isProjectTrusted() && !isSkill(items[cursor]) ? " • r reorder" : "";
               title = "Prompt snippets";
               hints = isSkill(items[cursor])
-                ? "↑↓ move • →/Tab preview • Enter insert skill • Esc cancel"
-                : `↑↓ move • →/Tab preview • 1-9/Space toggle • Enter apply${reorderHint} • Esc cancel`;
+                ? "Enter insert · → preview · ? help · Esc cancel"
+                : "Space toggle · Enter apply · → preview · ? help · Esc cancel";
             }
           }
 
+          // Keep the footer on one line without cutting a hint mid-label.
+          const candidates = mode === "list" || mode === "preview"
+            ? [hints, isSkill(items[cursor]) ? "Enter insert · ? help · Esc cancel" : "Enter apply · ? help · Esc cancel",
+              "? help · Esc back", "? · Esc back"]
+            : mode === "help" ? [hints, "↑↓ · ? / Esc back"]
+            : [hints, "Enter confirm · Esc back", "Enter · Esc back"];
+          const footer = candidates.find((text) => visibleWidth(text) + 1 <= width) ?? "Esc back";
           return [
             theme.fg("accent", "─".repeat(width)),
             truncateToWidth(` ${theme.fg("accent", theme.bold(title))}`, width),
             "",
             ...content.map((line) => truncateToWidth(line, width)),
             "",
-            truncateToWidth(theme.fg("dim", ` ${hints}`), width),
+            truncateToWidth(theme.fg("dim", ` ${footer}`), width),
             theme.fg("accent", "─".repeat(width)),
           ];
         },
         invalidate() {},
         handleInput(data: string) {
+          if (mode === "help") {
+            if (matchesKey(data, "?") || matchesKey(data, Key.escape)) mode = helpReturn;
+            else if (matchesKey(data, Key.up)) helpScroll--;
+            else if (matchesKey(data, Key.down)) helpScroll++;
+            tui.requestRender();
+            return;
+          }
+          if ((mode === "list" || mode === "preview") && matchesKey(data, "?")) {
+            helpReturn = mode;
+            helpScroll = 0;
+            mode = "help";
+            tui.requestRender();
+            return;
+          }
           if (mode === "list") {
             if (matchesKey(data, "r")) {
               if (!ctx.isProjectTrusted() || isSkill(items[cursor])) return;
