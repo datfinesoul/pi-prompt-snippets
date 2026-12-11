@@ -79,7 +79,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("9"); // Absent numbered item is ignored.
     picker.handleInput("\x1b[A"); // Up wraps from the first snippet to the last.
-    assert.match(render(), /> ○ 5 Diagnose, don't fix/);
+    assert.match(render(), /> ○ 6 Code review/);
     picker.handleInput("\x1b[B"); // Down wraps from the last snippet to the first.
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("\x1b[B"); // Ordinary movement still advances one item.
@@ -88,7 +88,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     assert.match(render(), /> ○ 1 /);
     picker.handleInput("\x1b[C");
     assert.match(render(), /Preview:/);
-    assert.match(render(), /bundled · /);
+    assert.match(render(), /bundled ·/);
     assert.doesNotMatch(render(), /order \d+|prepend|append/);
     picker.handleInput("\x1b[D");
     assert.match(render(), /Prompt snippets/);
@@ -104,11 +104,11 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
   assert.equal(widget, undefined);
   assert.equal(fallback.action, "transform");
   assert.match(fallback.text, /^<user_request>\nhello\n<\/user_request>\n\n<request_instructions>\n/);
-  assert.match(fallback.text, /Use `ask_user_question` for questions and confirmation when it is available\. Otherwise, ask in the conversation\. Present clear choices when applicable\./);
-  assert.match(fallback.text, /Explain how each available answer affects complexity, usability, and relevant trade-offs\./);
-  assert.match(fallback.text, /Request the user's explicit confirmation in the same turn as the summary\. Do not end your turn after only an acknowledgment, a summary, or a promise to ask later\./);
-  assert.match(fallback.text, /Wait for the user's explicit confirmation before you make changes\./);
-  assert.match(fallback.text, /Do not treat cancellation, silence, or a reply that does not approve the summary as confirmation\.\n<\/request_instructions>$/);
+  assert.match(fallback.text, /Use `ask_user_question` when it is available\. Otherwise, ask in the conversation\./);
+  assert.match(fallback.text, /State the relevant differences in complexity, usability, risk, and other trade-offs\./);
+  assert.match(fallback.text, /This guidance does not add a general approval step/);
+  assert.match(fallback.text, /Wait for explicit approval before you perform that action\./);
+  assert.match(fallback.text, /If the action is unsafe without an answer, stop before that action and report the open question\.\n<\/request_instructions>$/);
   assert.equal((await consume()).action, "continue");
 
   reset();
@@ -234,8 +234,8 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
       assert.match(render(), /Legacy/);
       assert.doesNotMatch(render(), /PREPEND|APPEND/);
       // Legacy order is ignored; the unlisted snippet follows the default list.
-      for (let i = 0; i < 5; i++) picker.handleInput("\x1b[B");
-      assert.match(render(), /> ○ 6 Legacy/);
+      for (let i = 0; i < 6; i++) picker.handleInput("\x1b[B");
+      assert.match(render(), /> ○ 7 Legacy/);
       picker.handleInput("\r");
     };
     await command.handler("", ctx);
@@ -323,7 +323,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     await command.handler("", ctx);
     assert.deepEqual(JSON.parse(readFileSync(projectSettingsPath, "utf8")), {
       showOnDemandSkills: false,
-      order: ["session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report"],
+      order: ["session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report", "code-review"],
     });
     assert.deepEqual(notifications, []);
 
@@ -352,7 +352,7 @@ test("installed Pi snippet picker: selection, preview, confirmation and cancella
     };
     await command.handler("", ctx);
     assert.deepEqual(JSON.parse(readFileSync(projectSettingsPath, "utf8")).order, [
-      "session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report",
+      "session-kickoff", "ask-questions", "pr-title-description", "verify-not-assume", "diagnose-report", "code-review",
     ]);
     assert.deepEqual(notifications, []);
 

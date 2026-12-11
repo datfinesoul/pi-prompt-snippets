@@ -40,6 +40,7 @@ export const DEFAULT_SNIPPET_ORDER = Object.freeze([
   "pr-title-description",
   "verify-not-assume",
   "diagnose-report",
+  "code-review",
 ]);
 export const DEFAULT_SETTINGS = Object.freeze({
   shortcut: DEFAULT_SHORTCUT,
